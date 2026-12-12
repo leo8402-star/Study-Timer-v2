@@ -1,0 +1,6 @@
+{
+  "appId": "com.study.timerapp",
+  "appName": "공부기록",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

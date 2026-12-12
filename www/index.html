@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>나의 공부 기록 ✨</title>
+  <style>
+    /* ==========================================================================
+       완전 오프라인 지원 CSS (외부 폰트/라이브러리 없음)
+       모바일 세로 화면 및 터치 인터페이스 최적화
+       ========================================================================== */
+    :root {
+      --bg-main: #F4F6FB;
+      --bg-card: #FFFFFF;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --text-muted: #94A3B8;
+      --primary: #5B6CFF;
+      --primary-light: #EEF0FF;
+      --accent: #FF6B8B;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-height) + 20px);
+    }
+
+    /* 앱 컨테이너 (태블릿/PC에서도 모바일 앱 비율 유지) */
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      position: relative;
+    }
+
+    /* 상단 헤더 */
+    .app-header {
+      background: var(--bg-card);
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .app-date {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      background: var(--bg-main);
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    /* 탭 컨텐츠 영역 */
+    .tab-content {
+      display: none;
+      padding: 16px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 공통 카드 스타일 */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       1. [타이머] 탭 스타일
+       ========================================================================== */
+    .summary-hero {
+      background: linear-gradient(135deg, #5B6CFF 0%, #7C89FF 100%);
+      color: #FFFFFF;
+      border: none;
+      box-shadow: 0 8px 20px rgba(91, 108, 255, 0.25);
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .summary-label {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    .summary-total-time {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .goal-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .progress-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    /* 활성 스톱워치 패널 */
+    .stopwatch-panel {
+      display: none;
+      text-align: center;
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, #F5F7FF 0%, #FFFFFF 100%);
+    }
+
+    .stopwatch-panel.active {
+      display: block;
+    }
+
+    .active-subject-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+
+    .pulse-dot.paused {
+      animation: none;
+      opacity: 0.5;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+      100% { transform: scale(0.95); opacity: 1; }
+    }
+
+    .timer-display {
+      font-size: 3.1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      margin: 6px 0 18px;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 10px;
+    }
+
+    /* 버튼 공통 */
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-pause {
+      background: #FFF4E5;
+      color: #D97706;
+    }
+
+    .btn-resume {
+      background: #E0F2FE;
+      color: #0284C7;
+    }
+
+    .btn-finish {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(91, 108, 255, 0.3);
+    }
+
+    .btn-outline {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    /* 원터치 과목 버튼 그리드 */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .subject-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .subject-btn:active {
+      transform: scale(0.97);
+    }
+
+    .subject-btn.running {
+      border-width: 2px;
+      background-color: var(--primary-light);
+    }
+
+    .subject-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subject-color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .subject-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .subject-today-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .play-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* 오늘의 기록 리스트 */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg-main);
+      border-radius: var(--radius-sm);
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .log-time-range {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .log-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-duration {
+      font-weight: 700;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-delete-sm {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       2. [통계/그래프] 탭 스타일
+       ========================================================================== */
+    .segment-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .segment-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .segment-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .period-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .period-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      position: relative;
+      margin-top: 8px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    .donut-legend {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--bg-main);
+    }
+
+    .legend-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .legend-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-pct {
+      background: var(--bg-main);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 46px;
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       3. [학습 평가] 탭 스타일
+       ========================================================================== */
+    .eval-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .eval-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .eval-tab-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eval-letter-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FFFFFF 100%);
+      border: 1.5px solid #FDE68A;
+      position: relative;
+    }
+
+    .eval-badge {
+      display: inline-block;
+      background: #FEF3C7;
+      color: #B45309;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .eval-headline {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .eval-body p {
+      font-size: 0.93rem;
+      color: #334155;
+      line-height: 1.7;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .eval-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ==========================================================================
+       4. [설정] 탭 스타일
+       ========================================================================== */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .color-palette {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-swatch.selected {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+    }
+
+    .manage-subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .manage-subject-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--bg-main);
+      border-radius: var(--radius-sm);
+    }
+
+    textarea.backup-area {
+      width: 100%;
+      height: 90px;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-family: monospace;
+      resize: none;
+      margin-bottom: 8px;
+    }
+
+    /* ==========================================================================
+       하단 내비게이션 바
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: var(--nav-height);
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .nav-item {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    /* ==========================================================================
+       커스텀 모달 & 토스트 알림 (alert/confirm 대체)
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 380px;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(30, 41, 59, 0.94);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 상단 헤더 -->
+    <header class="app-header">
+      <div class="app-title" id="headerAppTitle">공부 기록 ✨</div>
+      <div class="app-date" id="headerDate">2026년 12월 12일 (토)</div>
+    </header>
+
+    <!-- ======================================================================
+         TAB 1: [타이머]
+         ====================================================================== -->
+    <main id="tab-timer" class="tab-content active">
+      <!-- 오늘의 요약 Hero 카드 -->
+      <section class="card summary-hero">
+        <div class="summary-top">
+          <div>
+            <div class="summary-label">오늘의 순수 공부 시간</div>
+            <div class="summary-total-time" id="todayTotalDisplay">0시간 0분</div>
+          </div>
+          <div class="goal-badge" id="todayGoalBadge">목표 0%</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="todayProgressFill"></div>
+        </div>
+        <div class="progress-sub">
+          <span id="todayGoalText">오늘 목표: 4시간 0분</span>
+          <span id="todayRemainText">남은 시간: 4시간 0분</span>
+        </div>
+      </section>
+
+      <!-- 실행 중인 스톱워치 카드 -->
+      <section class="card stopwatch-panel" id="stopwatchPanel">
+        <div class="active-subject-badge" id="activeSubjectBadge">
+          <span class="pulse-dot" id="pulseDot"></span>
+          <span id="activeSubjectName">국어</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-controls">
+          <button type="button" class="btn btn-pause" id="btnPauseResume">⏸ 일시정지</button>
+          <button type="button" class="btn btn-finish" id="btnFinishSave">⏹ 완료 및 저장</button>
+        </div>
+      </section>
+
+      <!-- 원터치 과목 선택 카드 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📖 과목 터치로 바로 시작</h2>
+          <span style="font-size: 0.76rem; color: var(--text-muted);">원터치 측정</span>
+        </div>
+        <div class="subject-grid" id="subjectGrid">
+          <!-- JS로 과목 버튼 렌더링 -->
+        </div>
+      </section>
+
+      <!-- 오늘 공부 기록 내역 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📝 오늘의 공부 내역</h2>
+          <button type="button" class="btn-outline" id="btnOpenManualModal">+ 수동 추가</button>
+        </div>
+        <div class="log-list" id="todayLogList">
+          <!-- JS로 오늘 기록 렌더링 -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 2: [통계/그래프]
+         ====================================================================== -->
+    <main id="tab-stats" class="tab-content">
+      <div class="segment-control">
+        <button type="button" class="segment-btn active" data-stats-mode="week">주간 통계</button>
+        <button type="button" class="segment-btn" data-stats-mode="month">월간 통계</button>
+      </div>
+
+      <!-- 그래프 1: 일별 공부 시간 추이 -->
+      <section class="card">
+        <div class="period-nav">
+          <button type="button" class="btn-outline" id="btnPrevPeriod">◀ 이전</button>
+          <span class="period-label" id="statsPeriodLabel">이번 주</span>
+          <button type="button" class="btn-outline" id="btnNextPeriod">다음 ▶</button>
+        </div>
+        <div class="card-header" style="margin-bottom: 6px;">
+          <h2 class="card-title">📊 일별 순수 공부 시간</h2>
+          <span style="font-size: 0.75rem; color: var(--accent); font-weight: 700;">--- 목표선</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="barChartCanvas" height="220"></canvas>
+        </div>
+      </section>
+
+      <!-- 그래프 2: 과목별 비율 도넛 차트 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🍩 과목별 학습 비율</h2>
+          <span id="statsTotalBadge" style="font-size: 0.82rem; font-weight: 700; color: var(--primary);">총 0시간</span>
+        </div>
+        <div class="chart-wrapper" style="display: flex; justify-content: center;">
+          <canvas id="donutChartCanvas" height="200"></canvas>
+        </div>
+        <div class="donut-legend" id="donutLegend">
+          <!-- JS로 범례 렌더링 -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 3: [학습 평가]
+         ====================================================================== -->
+    <main id="tab-eval" class="tab-content">
+      <div class="eval-tabs">
+        <button type="button" class="eval-tab-btn active" data-eval-mode="day">일간 평가</button>
+        <button type="button" class="eval-tab-btn" data-eval-mode="week">주간 평가</button>
+        <button type="button" class="eval-tab-btn" data-eval-mode="month">월간 평가</button>
+      </div>
+
+      <!-- 핵심 지표 4칸 요약 -->
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label" id="evalMetric1Label">총 공부 시간</div>
+          <div class="metric-val" id="evalMetric1Val">0시간 0분</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label" id="evalMetric2Label">목표 달성률</div>
+          <div class="metric-val" id="evalMetric2Val" style="color: var(--primary);">0%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label" id="evalMetric3Label">가장 집중한 과목</div>
+          <div class="metric-val" id="evalMetric3Val">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label" id="evalMetric4Label">이전 대비 변화</div>
+          <div class="metric-val" id="evalMetric4Val">-</div>
+        </div>
+      </div>
+
+      <!-- 서술형 평가 편지 카드 -->
+      <section class="card eval-letter-card">
+        <span class="eval-badge" id="evalLetterBadge">💌 나윤이를 위한 오늘의 학습 피드백</span>
+        <h2 class="eval-headline" id="evalHeadline">오늘도 책상 앞에 앉은 나윤이를 응원해!</h2>
+        <div class="eval-body" id="evalBody">
+          <!-- JS로 서술형 문단 생성 -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 4: [설정]
+         ====================================================================== -->
+    <main id="tab-settings" class="tab-content">
+      <!-- 사용자 이름 설정 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">👤 내 이름 설정</h2>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="userNameInput">앱에 표시될 이름</label>
+          <div class="input-row">
+            <input type="text" id="userNameInput" class="form-input" placeholder="이름을 입력하세요 (예: 나윤)" maxlength="10" />
+            <button type="button" class="btn btn-finish" style="white-space: nowrap; padding: 11px 16px;" id="btnSaveUserName">저장</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 목표 시간 설정 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎯 하루 목표 공부 시간 설정</h2>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="weekdayGoalInput">평일 목표 시간 (월~금, 시간 단위)</label>
+          <div class="input-row">
+            <input type="number" id="weekdayGoalInput" class="form-input" min="0.5" max="16" step="0.5" value="4" />
+            <span style="font-weight: 700; white-space: nowrap;">시간</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="weekendGoalInput">주말 목표 시간 (토~일, 시간 단위)</label>
+          <div class="input-row">
+            <input type="number" id="weekendGoalInput" class="form-input" min="0.5" max="16" step="0.5" value="6" />
+            <span style="font-weight: 700; white-space: nowrap;">시간</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-finish" style="width: 100%;" id="btnSaveGoals">목표 시간 저장하기</button>
+      </section>
+
+      <!-- 과목 관리 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📚 과목 관리</h2>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newSubjectName">새 과목 추가</label>
+          <div class="input-row">
+            <input type="text" id="newSubjectName" class="form-input" placeholder="예: 정보, 기술가정, 독서" maxlength="12" />
+            <button type="button" class="btn btn-finish" style="white-space: nowrap; padding: 11px 16px;" id="btnAddSubject">추가</button>
+          </div>
+          <div class="color-palette" id="colorPalette">
+            <!-- JS로 색상 선택 팔레트 렌더링 -->
+          </div>
+        </div>
+        <div class="manage-subject-list" id="manageSubjectList">
+          <!-- JS로 기존 과목 목록 렌더링 -->
+        </div>
+      </section>
+
+      <!-- 데이터 백업 및 테스트 도구 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">💾 오프라인 데이터 백업 & 관리</h2>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 10px;">
+          인터넷이 없는 공신폰 환경에서 기기를 변경할 때 아래 텍스트를 복사해 옮길 수 있습니다.
+        </p>
+        <textarea id="backupTextarea" class="backup-area" placeholder="백업 내보내기를 누르면 데이터가 여기에 표시됩니다. 복원할 때는 여기에 붙여넣고 복원 버튼을 누르세요."></textarea>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px;">
+          <button type="button" class="btn-outline" id="btnExportBackup">📤 백업 코드 생성/복사</button>
+          <button type="button" class="btn-outline" id="btnImportBackup">📥 백업 코드 복원</button>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;" />
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">테스트 및 초기화 도구</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button type="button" class="btn-outline" id="btnSeedData" style="color: var(--primary);">✨ 30일 샘플 채우기</button>
+          <button type="button" class="btn-outline" id="btnResetData" style="color: #EF4444;">🗑 전체 데이터 초기화</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 내비게이션 -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-tab="timer">
+        <span class="nav-icon">⏱</span>
+        <span>타이머</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="stats">
+        <span class="nav-icon">📊</span>
+        <span>통계/그래프</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="eval">
+        <span class="nav-icon">💌</span>
+        <span>학습 평가</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="settings">
+        <span class="nav-icon">⚙️</span>
+        <span>설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 수동 시간 추가 모달 -->
+  <div class="modal-backdrop" id="manualModal">
+    <div class="modal-box">
+      <div class="modal-title">⏱ 공부 시간 수동 추가</div>
+      <div class="modal-desc">타이머를 켜지 못하고 공부한 시간을 오늘 기록에 직접 추가합니다.</div>
+      <div class="form-group">
+        <label class="form-label" for="manualSubjectSelect">과목 선택</label>
+        <select id="manualSubjectSelect" class="form-input"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">공부한 시간</label>
+        <div class="input-row">
+          <input type="number" id="manualHours" class="form-input" min="0" max="15" value="0" />
+          <span>시간</span>
+          <input type="number" id="manualMinutes" class="form-input" min="0" max="59" value="30" />
+          <span>분</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="btnCloseManualModal">취소</button>
+        <button type="button" class="btn btn-finish" style="padding: 10px 18px;" id="btnConfirmManualAdd">추가하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 범용 확인 모달 (confirm 대체) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-title" id="confirmModalTitle">확인</div>
+      <div class="modal-desc" id="confirmModalDesc">진행하시겠습니까?</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="btnConfirmCancel">취소</button>
+        <button type="button" class="btn btn-finish" style="padding: 10px 18px;" id="btnConfirmOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast">저장되었습니다.</div>
+
+  <script>
+    /* ==========================================================================
+       나윤이의 공부 기록 - 오프라인 코어 엔진 (Vanilla JS)
+       ========================================================================== */
+
+    // 1. 기본 설정 및 데이터 구조
+    const STORAGE_KEY = 'nayoon_study_app_v1';
+
+    const DEFAULT_SUBJECTS = [
+      { id: 'sub_kor', name: '국어', color: '#FF6B8B' },
+      { id: 'sub_math', name: '수학', color: '#5B6CFF' },
+      { id: 'sub_eng', name: '영어', color: '#10B981' },
+      { id: 'sub_hist', name: '한국사', color: '#F59E0B' },
+      { id: 'sub_soc', name: '사회', color: '#F97316' },
+      { id: 'sub_sci', name: '과학', color: '#06B6D4' },
+      { id: 'sub_lang2', name: '제2외국어', color: '#EC4899' },
+      { id: 'sub_art', name: '예체능', color: '#14B8A6' },
+      { id: 'sub_etc', name: '기타', color: '#8B5CF6' }
+    ];
+
+    const PALETTE_COLORS = [
+      '#FF6B8B', '#5B6CFF', '#10B981', '#F59E0B',
+      '#8B5CF6', '#06B6D4', '#EC4899', '#F97316',
+      '#14B8A6', '#6366F1'
+    ];
+
+    let appState = {
+      userName: '',
+      subjects: [...DEFAULT_SUBJECTS],
+      goals: {
+        weekdayMinutes: 240, // 평일 4시간
+        weekendMinutes: 360  // 주말 6시간
+      },
+      // logs: { id, subjectId, dateStr: 'YYYY-MM-DD', startTime: 'HH:MM', endTime: 'HH:MM', durationSec }
+      logs: [],
+      // activeTimer: 백그라운드/앱 종료 복구용 타임스탬프 기반 상태
+      activeTimer: null
+    };
+
+    // UI 상태 변수
+    let timerInterval = null;
+    let statsMode = 'week'; // 'week' | 'month'
+    let statsOffset = 0;    // 0: 현재 주/월, -1: 이전 주/월
+    let evalMode = 'day';   // 'day' | 'week' | 'month'
+    let selectedNewColor = PALETTE_COLORS[0];
+    let confirmCallback = null;
+
+    // ==========================================================================
+    // 2. 유틸리티 함수 (날짜, 시간 포맷팅)
+    // ==========================================================================
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTimeHM(dateObj = new Date()) {
+      const h = String(dateObj.getHours()).padStart(2, '0');
+      const m = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function formatHMS(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatDurationHM(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      if (h === 0 && m === 0 && sec > 0) return `${sec}초`;
+      if (h === 0) return `${m}분`;
+      if (m === 0) return `${h}시간`;
+      return `${h}시간 ${m}분`;
+    }
+
+    function getDailyGoalMinutes(dateObj) {
+      const day = dateObj.getDay(); // 0: 일, 6: 토
+      const isWeekend = (day === 0 || day === 6);
+      return isWeekend ? appState.goals.weekendMinutes : appState.goals.weekdayMinutes;
+    }
+
+    function getSubjectById(id) {
+      return appState.subjects.find(s => s.id === id) || { id, name: '삭제된 과목', color: '#94A3B8' };
+    }
+
+    // 한국어 이름 받침 유무에 따른 조사 및 호칭 포맷터
+    function hasBatchim(word) {
+      if (!word) return false;
+      const lastChar = word.charCodeAt(word.length - 1);
+      if (lastChar < 0xAC00 || lastChar > 0xD7A3) return false;
+      return (lastChar - 0xAC00) % 28 !== 0;
+    }
+
+    function getUserDisplayName() {
+      const name = (appState.userName || '').trim();
+      return name || '나';
+    }
+
+    function formatUserTitle(type) {
+      const name = (appState.userName || '').trim();
+      if (!name) {
+        if (type === 'header') return '나의 공부 기록 ✨';
+        if (type === 'for') return '나를 위한';
+        if (type === 'call') return '오늘도';
+        if (type === 'ga') return '내가';
+        if (type === 'reul') return '나를';
+        if (type === 'ui') return '나의';
+        return '나';
+      }
+      const batchim = hasBatchim(name);
+      if (type === 'header') return `${name}의 공부 기록 ✨`;
+      if (type === 'for') return `${name}${batchim ? '이를' : '를'} 위한`;
+      if (type === 'call') return `${name}${batchim ? '아,' : '야,'}`;
+      if (type === 'ga') return `${name}${batchim ? '이가' : '가'}`;
+      if (type === 'reul') return `${name}${batchim ? '이를' : '를'}`;
+      if (type === 'ui') return `${name}${batchim ? '이의' : '의'}`;
+      return name;
+    }
+
+    // ==========================================================================
+    // 3. 로컬 스토리지 저장 및 불러오기
+    // ==========================================================================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('저장 공간이 부족하여 데이터를 저장하지 못했습니다.');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            userName: typeof parsed.userName === 'string' ? parsed.userName : '',
+            subjects: Array.isArray(parsed.subjects) && parsed.subjects.length > 0 ? parsed.subjects : [...DEFAULT_SUBJECTS],
+            goals: parsed.goals || { weekdayMinutes: 240, weekendMinutes: 360 },
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+            activeTimer: parsed.activeTimer || null
+          };
+        }
+      } catch (e) {
+        console.error('데이터 로드 오류:', e);
+      }
+    }
+
+    // ==========================================================================
+    // 4. 스톱워치 핵심 로직 (백그라운드/종료 안전 설계)
+    // ==========================================================================
+    function getActiveElapsedSeconds() {
+      const t = appState.activeTimer;
+      if (!t) return 0;
+      if (t.isPaused) {
+        return Math.floor(t.accumulatedMs / 1000);
+      }
+      const now = Date.now();
+      return Math.floor((t.accumulatedMs + (now - t.lastResumeTime)) / 1000);
+    }
+
+    function startSubjectTimer(subjectId) {
+      if (appState.activeTimer) {
+        if (appState.activeTimer.subjectId === subjectId) {
+          if (appState.activeTimer.isPaused) {
+            togglePauseResume();
+          }
+          return;
+        }
+        finishAndSaveTimer(true);
+      }
+
+      const now = Date.now();
+      appState.activeTimer = {
+        subjectId: subjectId,
+        startTimeStr: getTimeHM(new Date(now)),
+        startTimestamp: now,
+        accumulatedMs: 0,
+        lastResumeTime: now,
+        isPaused: false
+      };
+      saveState();
+      startTimerLoop();
+      renderTimerTab();
+
+      const sub = getSubjectById(subjectId);
+      showToast(`'${sub.name}' 공부를 시작합니다! 파이팅 💪`);
+    }
+
+    function togglePauseResume() {
+      const t = appState.activeTimer;
+      if (!t) return;
+
+      const now = Date.now();
+      if (!t.isPaused) {
+        t.accumulatedMs += (now - t.lastResumeTime);
+        t.isPaused = true;
+      } else {
+        t.lastResumeTime = now;
+        t.isPaused = false;
+      }
+      saveState();
+      renderStopwatchPanel();
+    }
+
+    function finishAndSaveTimer(isSwitching = false) {
+      const t = appState.activeTimer;
+      if (!t) return;
+
+      const elapsedSec = getActiveElapsedSeconds();
+      const sub = getSubjectById(t.subjectId);
+
+      if (elapsedSec >= 5) {
+        const now = new Date();
+        appState.logs.unshift({
+          id: 'log_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+          subjectId: t.subjectId,
+          dateStr: getLocalDateStr(new Date(t.startTimestamp)),
+          startTime: t.startTimeStr,
+          endTime: getTimeHM(now),
+          durationSec: elapsedSec
+        });
+        if (!isSwitching) {
+          showToast(`'${sub.name}' ${formatDurationHM(elapsedSec)} 기록 저장 완료! ✨`);
+        }
+      } else {
+        if (!isSwitching) {
+          showToast('5초 미만 측정 기록은 저장되지 않습니다.');
+        }
+      }
+
+      appState.activeTimer = null;
+      saveState();
+      stopTimerLoop();
+      renderTimerTab();
+    }
+
+    function startTimerLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!appState.activeTimer) {
+          stopTimerLoop();
+          return;
+        }
+        updateLiveTimerDisplays();
+      }, 250);
+    }
+
+    function stopTimerLoop() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateLiveTimerDisplays() {
+      const elapsed = getActiveElapsedSeconds();
+      const displayEl = document.getElementById('timerDisplay');
+      if (displayEl) {
+        displayEl.textContent = formatHMS(elapsed);
+      }
+      updateTodaySummaryCard();
+    }
+
+    // ==========================================================================
+    // 5. [타이머] 탭 UI 렌더링
+    // ==========================================================================
+    function renderHeaderDate() {
+      const headerTitle = formatUserTitle('header');
+      document.getElementById('headerAppTitle').textContent = headerTitle;
+      document.title = headerTitle;
+
+      const now = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const str = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+      document.getElementById('headerDate').textContent = str;
+    }
+
+    function getTodayLogs() {
+      const todayStr = getLocalDateStr();
+      return appState.logs.filter(l => l.dateStr === todayStr);
+    }
+
+    function updateTodaySummaryCard() {
+      const todayLogs = getTodayLogs();
+      let totalSec = todayLogs.reduce((acc, cur) => acc + cur.durationSec, 0);
+
+      if (appState.activeTimer) {
+        const activeDateStr = getLocalDateStr(new Date(appState.activeTimer.startTimestamp));
+        if (activeDateStr === getLocalDateStr()) {
+          totalSec += getActiveElapsedSeconds();
+        }
+      }
+
+      const goalMin = getDailyGoalMinutes(new Date());
+      const goalSec = goalMin * 60;
+      const pct = goalSec > 0 ? Math.min(100, Math.round((totalSec / goalSec) * 100)) : 0;
+      const rawPct = goalSec > 0 ? Math.round((totalSec / goalSec) * 100) : 0;
+      const remainSec = Math.max(0, goalSec - totalSec);
+
+      document.getElementById('todayTotalDisplay').textContent = formatDurationHM(totalSec);
+      document.getElementById('todayGoalBadge').textContent = `목표 ${rawPct}%`;
+      document.getElementById('todayProgressFill').style.width = `${pct}%`;
+      document.getElementById('todayGoalText').textContent = `오늘 목표: ${formatDurationHM(goalSec)}`;
+      document.getElementById('todayRemainText').textContent = remainSec > 0
+        ? `남은 시간: ${formatDurationHM(remainSec)}`
+        : `목표 달성 완료! 🎉`;
+    }
+
+    function renderStopwatchPanel() {
+      const panel = document.getElementById('stopwatchPanel');
+      const t = appState.activeTimer;
+
+      if (!t) {
+        panel.classList.remove('active');
+        return;
+      }
+
+      panel.classList.add('active');
+      const sub = getSubjectById(t.subjectId);
+      const badge = document.getElementById('activeSubjectBadge');
+      const dot = document.getElementById('pulseDot');
+      const btnPause = document.getElementById('btnPauseResume');
+
+      badge.style.backgroundColor = sub.color;
+      document.getElementById('activeSubjectName').textContent = `${sub.name} 공부 중`;
+      document.getElementById('timerDisplay').textContent = formatHMS(getActiveElapsedSeconds());
+
+      if (t.isPaused) {
+        dot.classList.add('paused');
+        btnPause.className = 'btn btn-resume';
+        btnPause.innerHTML = '▶ 다시 시작';
+      } else {
+        dot.classList.remove('paused');
+        btnPause.className = 'btn btn-pause';
+        btnPause.innerHTML = '⏸ 일시정지';
+      }
+    }
+
+    function renderSubjectButtons() {
+      const grid = document.getElementById('subjectGrid');
+      const todayLogs = getTodayLogs();
+      const activeSubId = appState.activeTimer ? appState.activeTimer.subjectId : null;
+
+      grid.innerHTML = appState.subjects.map(sub => {
+        const subSec = todayLogs
+          .filter(l => l.subjectId === sub.id)
+          .reduce((sum, l) => sum + l.durationSec, 0);
+        const isRunning = (activeSubId === sub.id);
+
+        return `
+          <button type="button" class="subject-btn ${isRunning ? 'running' : ''}"
+                  style="${isRunning ? `border-color:${sub.color};` : ''}"
+                  data-sub-id="${sub.id}">
+            <div class="subject-info">
+              <span class="subject-color-dot" style="background:${sub.color};"></span>
+              <div>
+                <div class="subject-name">${escapeHtml(sub.name)}</div>
+                <div class="subject-today-sub">${subSec > 0 ? formatDurationHM(subSec) : '기록 없음'}</div>
+              </div>
+            </div>
+            <div class="play-icon" style="${isRunning ? `background:${sub.color};color:#fff;` : ''}">
+              ${isRunning ? '⏱' : '▶'}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.subject-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          startSubjectTimer(btn.dataset.subId);
+        });
+      });
+    }
+
+    function renderTodayLogs() {
+      const listEl = document.getElementById('todayLogList');
+      const todayLogs = getTodayLogs();
+
+      if (todayLogs.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">아직 오늘 기록된 공부가 없어요.<br>위에서 과목 버튼을 눌러 시작해 보세요! ✨</div>`;
+        return;
+      }
+
+      listEl.innerHTML = todayLogs.map(log => {
+        const sub = getSubjectById(log.subjectId);
+        return `
+          <div class="log-item">
+            <div class="log-left">
+              <span class="log-badge" style="background:${sub.color};">${escapeHtml(sub.name)}</span>
+              <span class="log-time-range">${log.startTime} ~ ${log.endTime}</span>
+            </div>
+            <div class="log-right">
+              <span class="log-duration">${formatDurationHM(log.durationSec)}</span>
+              <button type="button" class="btn-delete-sm" data-del-log="${log.id}" title="삭제">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-del-log]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const logId = btn.dataset.delLog;
+          openConfirmModal('기록 삭제', '이 공부 기록을 삭제할까요?', () => {
+            appState.logs = appState.logs.filter(l => l.id !== logId);
+            saveState();
+            renderTimerTab();
+            showToast('기록이 삭제되었습니다.');
+          });
+        });
+      });
+    }
+
+    function renderTimerTab() {
+      updateTodaySummaryCard();
+      renderStopwatchPanel();
+      renderSubjectButtons();
+      renderTodayLogs();
+    }
+
+    // ==========================================================================
+    // 6. [통계/그래프] 탭 렌더링 (순수 HTML5 Canvas 차트)
+    // ==========================================================================
+    function getWeekRange(offsetWeeks = 0) {
+      const now = new Date();
+      const dayOfWeek = now.getDay();
+      const diffToMon = (dayOfWeek === 0 ? -6 : 1 - dayOfWeek) + (offsetWeeks * 7);
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        dates.push(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i));
+      }
+      return dates;
+    }
+
+    function getMonthRange(offsetMonths = 0) {
+      const now = new Date();
+      const targetYear = now.getFullYear();
+      const targetMonth = now.getMonth() + offsetMonths;
+      const firstDay = new Date(targetYear, targetMonth, 1);
+      const lastDay = new Date(targetYear, targetMonth + 1, 0);
+      const dates = [];
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        dates.push(new Date(firstDay.getFullYear(), firstDay.getMonth(), d));
+      }
+      return dates;
+    }
+
+    function renderStatsTab() {
+      const dates = statsMode === 'week' ? getWeekRange(statsOffset) : getMonthRange(statsOffset);
+      const labelEl = document.getElementById('statsPeriodLabel');
+
+      if (statsMode === 'week') {
+        const s = dates[0];
+        const e = dates[6];
+        const prefix = statsOffset === 0 ? '이번 주 · ' : (statsOffset === -1 ? '지난주 · ' : '');
+        labelEl.textContent = `${prefix}${s.getMonth() + 1}/${s.getDate()} ~ ${e.getMonth() + 1}/${e.getDate()}`;
+      } else {
+        const m = dates[0];
+        const prefix = statsOffset === 0 ? '이번 달 · ' : (statsOffset === -1 ? '지난달 · ' : '');
+        labelEl.textContent = `${prefix}${m.getFullYear()}년 ${m.getMonth() + 1}월`;
+      }
+
+      document.getElementById('btnNextPeriod').disabled = (statsOffset >= 0);
+      document.getElementById('btnNextPeriod').style.opacity = (statsOffset >= 0) ? '0.4' : '1';
+
+      const dateStrSet = new Set(dates.map(d => getLocalDateStr(d)));
+      const periodLogs = appState.logs.filter(l => dateStrSet.has(l.dateStr));
+
+      const dailyHours = dates.map(d => {
+        const ds = getLocalDateStr(d);
+        const sec = periodLogs.filter(l => l.dateStr === ds).reduce((a, b) => a + b.durationSec, 0);
+        return {
+          date: d,
+          label: statsMode === 'week'
+            ? ['일', '월', '화', '수', '목', '금', '토'][d.getDay()]
+            : (d.getDate() % 5 === 1 || d.getDate() === dates.length ? `${d.getDate()}` : ''),
+          hours: +(sec / 3600).toFixed(2),
+          goalHours: +(getDailyGoalMinutes(d) / 60).toFixed(2)
+        };
+      });
+
+      drawBarChart(dailyHours);
+
+      const totalSec = periodLogs.reduce((a, b) => a + b.durationSec, 0);
+      document.getElementById('statsTotalBadge').textContent = `총 ${formatDurationHM(totalSec)}`;
+
+      const subMap = {};
+      periodLogs.forEach(l => {
+        subMap[l.subjectId] = (subMap[l.subjectId] || 0) + l.durationSec;
+      });
+
+      const subBreakdown = Object.keys(subMap)
+        .map(subId => ({
+          subject: getSubjectById(subId),
+          sec: subMap[subId],
+          pct: totalSec > 0 ? Math.round((subMap[subId] / totalSec) * 100) : 0
+        }))
+        .sort((a, b) => b.sec - a.sec);
+
+      drawDonutChart(subBreakdown, totalSec);
+      renderDonutLegend(subBreakdown);
+    }
+
+    function drawBarChart(dataPoints) {
+      const canvas = document.getElementById('barChartCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = rect.width || 340;
+      const height = 220;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const padLeft = 34;
+      const padRight = 12;
+      const padTop = 20;
+      const padBottom = 28;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      const maxDataVal = Math.max(...dataPoints.map(d => Math.max(d.hours, d.goalHours)), 4);
+      const yMax = Math.ceil(maxDataVal);
+
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = (yMax / steps) * i;
+        const y = padTop + chartH - (val / yMax) * chartH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(`${val.toFixed(val % 1 === 0 ? 0 : 1)}h`, padLeft - 6, y);
+      }
+
+      const avgGoal = appState.goals.weekdayMinutes / 60;
+      const goalY = padTop + chartH - (avgGoal / yMax) * chartH;
+      if (goalY >= padTop && goalY <= padTop + chartH) {
+        ctx.save();
+        ctx.strokeStyle = '#FF6B8B';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, goalY);
+        ctx.lineTo(width - padRight, goalY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const count = dataPoints.length;
+      const slotW = chartW / count;
+      const barW = Math.min(28, Math.max(4, slotW * 0.55));
+      const todayStr = getLocalDateStr();
+
+      dataPoints.forEach((pt, idx) => {
+        const barH = (pt.hours / yMax) * chartH;
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const y = padTop + chartH - barH;
+        const isToday = getLocalDateStr(pt.date) === todayStr;
+
+        ctx.fillStyle = isToday ? '#FF6B8B' : '#5B6CFF';
+        if (barH > 0) {
+          roundRect(ctx, x, y, barW, barH, Math.min(6, barW / 2));
+          ctx.fill();
+        }
+
+        if (statsMode === 'week' && pt.hours > 0) {
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${pt.hours.toFixed(1)}`, x + barW / 2, y - 8);
+        }
+
+        if (pt.label) {
+          ctx.fillStyle = isToday ? '#FF6B8B' : '#64748B';
+          ctx.font = isToday ? 'bold 11px sans-serif' : '11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(pt.label, x + barW / 2, padTop + chartH + 15);
+        }
+      });
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, height / 2, width / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + width - r, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+      ctx.lineTo(x + width, y + height);
+      ctx.lineTo(x, y + height);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawDonutChart(items, totalSec) {
+      const canvas = document.getElementById('donutChartCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const size = 200;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      canvas.style.width = `${size}px`;
+      canvas.style.height = `${size}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = 74;
+      const lineWidth = 26;
+
+      if (totalSec === 0 || items.length === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('기록 없음', cx, cy);
+        return;
+      }
+
+      let startAngle = -Math.PI / 2;
+      items.forEach(item => {
+        const sliceAngle = (item.sec / totalSec) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+        ctx.strokeStyle = item.subject.color;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+        startAngle += sliceAngle;
+      });
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('총 집중 시간', cx, cy - 10);
+
+      ctx.fillStyle = '#1E293B';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(formatDurationHM(totalSec), cx, cy + 10);
+    }
+
+    function renderDonutLegend(items) {
+      const legendEl = document.getElementById('donutLegend');
+      if (items.length === 0) {
+        legendEl.innerHTML = `<div class="empty-state" style="padding: 10px;">해당 기간에 측정된 과목 기록이 없습니다.</div>`;
+        return;
+      }
+
+      legendEl.innerHTML = items.map(item => `
+        <div class="legend-item">
+          <div class="legend-left">
+            <span class="subject-color-dot" style="background:${item.subject.color};"></span>
+            <span>${escapeHtml(item.subject.name)}</span>
+          </div>
+          <div class="legend-right">
+            <span style="font-weight:700;">${formatDurationHM(item.sec)}</span>
+            <span class="legend-pct">${item.pct}%</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================================================
+    // 7. [학습 평가] 탭 - 규칙 기반 서술형 피드백 엔진
+    // ==========================================================================
+    function calculatePeriodMetrics(dates) {
+      const dateStrSet = new Set(dates.map(d => getLocalDateStr(d)));
+      const logs = appState.logs.filter(l => dateStrSet.has(l.dateStr));
+      const totalSec = logs.reduce((a, b) => a + b.durationSec, 0);
+
+      let goalTotalSec = 0;
+      let activeDays = 0;
+      dates.forEach(d => {
+        goalTotalSec += getDailyGoalMinutes(d) * 60;
+        const ds = getLocalDateStr(d);
+        if (logs.some(l => l.dateStr === ds)) activeDays++;
+      });
+
+      const subMap = {};
+      logs.forEach(l => {
+        subMap[l.subjectId] = (subMap[l.subjectId] || 0) + l.durationSec;
+      });
+
+      const sortedSubs = Object.keys(subMap)
+        .map(id => ({ subject: getSubjectById(id), sec: subMap[id] }))
+        .sort((a, b) => b.sec - a.sec);
+
+      const unstudiedSubs = appState.subjects.filter(s => !subMap[s.id]);
+
+      return {
+        totalSec,
+        goalTotalSec,
+        achievementPct: goalTotalSec > 0 ? Math.round((totalSec / goalTotalSec) * 100) : 0,
+        activeDays,
+        totalDays: dates.length,
+        topSubject: sortedSubs[0] || null,
+        secondSubject: sortedSubs[1] || null,
+        sortedSubs,
+        unstudiedSubs
+      };
+    }
+
+    function renderEvaluationTab() {
+      const now = new Date();
+      let curDates = [];
+      let prevDates = [];
+      let badgeText = '';
+
+      if (evalMode === 'day') {
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        curDates = [today];
+        prevDates = [yesterday];
+        badgeText = `💌 ${formatUserTitle('for')} 오늘의 일간 평가`;
+      } else if (evalMode === 'week') {
+        curDates = getWeekRange(0);
+        prevDates = getWeekRange(-1);
+        badgeText = `💌 ${formatUserTitle('for')} 이번 주 주간 평가`;
+      } else {
+        curDates = getMonthRange(0);
+        prevDates = getMonthRange(-1);
+        badgeText = `💌 ${formatUserTitle('for')} ${now.getMonth() + 1}월 월간 평가`;
+      }
+
+      const cur = calculatePeriodMetrics(curDates);
+      const prev = calculatePeriodMetrics(prevDates);
+
+      document.getElementById('evalLetterBadge').textContent = badgeText;
+      document.getElementById('evalMetric1Val').textContent = formatDurationHM(cur.totalSec);
+      document.getElementById('evalMetric2Val').textContent = `${cur.achievementPct}%`;
+      document.getElementById('evalMetric3Val').textContent = cur.topSubject
+        ? `${cur.topSubject.subject.name}`
+        : '-';
+
+      const diffSec = cur.totalSec - prev.totalSec;
+      const diffEl = document.getElementById('evalMetric4Val');
+      if (prev.totalSec === 0 && cur.totalSec === 0) {
+        diffEl.textContent = '-';
+        diffEl.style.color = 'var(--text-primary)';
+      } else if (diffSec >= 0) {
+        diffEl.textContent = `+${formatDurationHM(diffSec)}`;
+        diffEl.style.color = 'var(--success)';
+      } else {
+        diffEl.textContent = `-${formatDurationHM(Math.abs(diffSec))}`;
+        diffEl.style.color = 'var(--accent)';
+      }
+
+      const headlineEl = document.getElementById('evalHeadline');
+      const bodyEl = document.getElementById('evalBody');
+
+      if (cur.totalSec === 0) {
+        headlineEl.textContent = `${formatUserTitle('call')} 오늘 첫 스톱워치 버튼을 눌러볼까? 🌱`;
+        bodyEl.innerHTML = `
+          <p>아직 선택한 기간에 기록된 순수 공부 시간이 없어요. 거창하게 오래 앉아 있으려고 하지 않아도 괜찮아!</p>
+          <p>지금 [타이머] 탭에서 가장 부담 없는 과목 하나만 골라 딱 15분만 집중해 보자. 작은 시작이 모여서 ${formatUserTitle('ui')} 멋진 실력이 될 거야.</p>
+        `;
+        return;
+      }
+
+      const shortName = getUserDisplayName();
+      if (cur.achievementPct >= 100) {
+        headlineEl.textContent = `목표 ${cur.achievementPct}% 달성! 스스로와의 약속을 지킨 멋진 ${shortName} 🏆`;
+      } else if (cur.achievementPct >= 75) {
+        headlineEl.textContent = `목표의 ${cur.achievementPct}%까지 달려왔어! 조금만 더 힘내보자 💪`;
+      } else if (cur.achievementPct >= 40) {
+        headlineEl.textContent = `꾸준히 책상 앞에 앉아 집중한 시간이 빛나고 있어 ✨`;
+      } else {
+        headlineEl.textContent = `바쁜 하루 속에서도 공부를 놓지 않은 ${formatUserTitle('reul')} 칭찬해 🌸`;
+      }
+
+      const periodName = evalMode === 'day' ? '오늘' : (evalMode === 'week' ? '이번 주' : '이번 달');
+      const prevName = evalMode === 'day' ? '어제' : (evalMode === 'week' ? '지난주' : '지난달');
+
+      let p1 = `${periodName} ${formatUserTitle('ga')} 온전히 집중한 순수 공부 시간은 총 <strong>${formatDurationHM(cur.totalSec)}</strong>이에요. `;
+      if (cur.achievementPct >= 100) {
+        p1 += `세워둔 목표 시간(${formatDurationHM(cur.goalTotalSec)})을 훌쩍 넘어 <strong>${cur.achievementPct}%</strong>를 달성했네요! 스스로 계획한 분량을 끝까지 해내는 자기주도 학습 습관이 정말 잘 잡혀 있어요.`;
+      } else if (cur.achievementPct >= 70) {
+        p1 += `목표 시간의 <strong>${cur.achievementPct}%</strong>를 채우며 아주 성실하게 페이스를 유지하고 있어요. 조금만 더 집중하면 목표 달성까지 금방 도달할 수 있을 거예요.`;
+      } else {
+        const remain = Math.max(0, cur.goalTotalSec - cur.totalSec);
+        p1 += `목표 달성률은 <strong>${cur.achievementPct}%</strong>로, 목표치까지는 앞으로 ${formatDurationHM(remain)} 정도가 남아 있어요. 한 번에 다 채우려 하기보다 30분 단위로 끊어서 집중해 보면 훨씬 수월할 거예요.`;
+      }
+
+      let p2 = '';
+      if (cur.topSubject) {
+        const topPct = Math.round((cur.topSubject.sec / cur.totalSec) * 100);
+        p2 += `과목별로 살펴보면 <strong>${escapeHtml(cur.topSubject.subject.name)}</strong>에 가장 많은 시간(${formatDurationHM(cur.topSubject.sec)}, 전체의 ${topPct}%)을 투자하며 깊이 있게 공부했어요. `;
+
+        if (topPct >= 65 && cur.sortedSubs.length >= 2) {
+          p2 += `특정 과목에 집중력이 아주 좋았지만, 다음에는 <strong>${escapeHtml(cur.secondSubject.subject.name)}</strong> 등 다른 과목의 비중도 조금씩 늘려 균형을 맞춰보면 더욱 완벽할 것 같아요.`;
+        } else if (cur.unstudiedSubs.length > 0 && cur.unstudiedSubs.length <= 3) {
+          const names = cur.unstudiedSubs.map(s => escapeHtml(s.name)).join(', ');
+          p2 += `반면 아직 기록이 없는 <strong>${names}</strong> 과목은 다음 학습 시간에 가볍게 복습부터 시작해 보는 걸 추천해요!`;
+        } else {
+          p2 += `여러 과목을 골고루 챙기면서 균형 잡힌 학습 패턴을 보여주고 있는 점이 매우 인상적이에요.`;
+        }
+      }
+
+      let p3 = '';
+      if (evalMode !== 'day') {
+        p3 += `${periodName} 총 <strong>${cur.activeDays}일</strong> 동안 꾸준히 책상에 앉아 기록을 남겼어요. `;
+      }
+      if (prev.totalSec > 0) {
+        if (diffSec > 300) {
+          p3 += `${prevName}보다 <strong>${formatDurationHM(diffSec)}</strong>이나 더 공부하며 성장하는 모습을 보여주었네요. 어제보다 나은 오늘을 만들어가는 ${formatUserTitle('ga')} 정말 자랑스러워요!`;
+        } else if (diffSec < -300) {
+          p3 += `${prevName}에 비해서는 공부 시간이 ${formatDurationHM(Math.abs(diffSec))} 정도 줄었지만, 컨디션이나 일정에 따라 흐름이 바뀔 수 있으니 너무 조급해하지 말고 내일 다시 페이스를 끌어올려 보자!`;
+        } else {
+          p3 += `${prevName}와 비슷한 수준으로 흔들림 없이 꾸준한 학습 리듬을 지키고 있어요. 이 꾸준함이 가장 큰 무기랍니다.`;
+        }
+      } else {
+        p3 += `이렇게 매일 스톱워치로 순수 공부 시간을 기록하는 것만으로도 이미 큰 발걸음을 내디딘 거예요. ${formatUserTitle('ui')} 모든 도전을 언제나 응원해!`;
+      }
+
+      bodyEl.innerHTML = `<p>${p1}</p><p>${p2}</p><p>${p3}</p>`;
+    }
+
+    // ==========================================================================
+    // 8. [설정] 탭 렌더링 및 관리 기능
+    // ==========================================================================
+    function renderSettingsTab() {
+      document.getElementById('userNameInput').value = appState.userName || '';
+      document.getElementById('weekdayGoalInput').value = (appState.goals.weekdayMinutes / 60);
+      document.getElementById('weekendGoalInput').value = (appState.goals.weekendMinutes / 60);
+
+      const paletteEl = document.getElementById('colorPalette');
+      paletteEl.innerHTML = PALETTE_COLORS.map(c => `
+        <button type="button" class="color-swatch ${c === selectedNewColor ? 'selected' : ''}"
+                style="background:${c};" data-color="${c}"></button>
+      `).join('');
+
+      paletteEl.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedNewColor = btn.dataset.color;
+          renderSettingsTab();
+        });
+      });
+
+      const listEl = document.getElementById('manageSubjectList');
+      listEl.innerHTML = appState.subjects.map(sub => `
+        <div class="manage-subject-item">
+          <div style="display:flex; align-items:center; gap:10px; font-weight:700;">
+            <span class="subject-color-dot" style="background:${sub.color};"></span>
+            <span>${escapeHtml(sub.name)}</span>
+          </div>
+          <button type="button" class="btn-delete-sm" data-del-sub="${sub.id}">삭제</button>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-del-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (appState.subjects.length <= 1) {
+            showToast('최소 1개 이상의 과목이 필요합니다.');
+            return;
+          }
+          const subId = btn.dataset.delSub;
+          if (appState.activeTimer && appState.activeTimer.subjectId === subId) {
+            showToast('현재 타이머가 실행 중인 과목은 삭제할 수 없습니다.');
+            return;
+          }
+          openConfirmModal('과목 삭제', '이 과목을 목록에서 삭제할까요? (기존 공부 기록은 유지됩니다)', () => {
+            appState.subjects = appState.subjects.filter(s => s.id !== subId);
+            saveState();
+            renderSettingsTab();
+            renderTimerTab();
+            showToast('과목이 삭제되었습니다.');
+          });
+        });
+      });
+    }
+
+    // ==========================================================================
+    // 9. 모달, 토스트, 샘플 데이터 생성 유틸리티
+    // ==========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalDesc').textContent = desc;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('open');
+      confirmCallback = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function generateSampleData() {
+      const sampleLogs = [];
+      const now = new Date();
+      const subs = appState.subjects;
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        if (i !== 0 && Math.random() < 0.15) continue;
+
+        const ds = getLocalDateStr(d);
+        const sessionCount = 2 + Math.floor(Math.random() * 3);
+        let hourCursor = 16;
+
+        for (let s = 0; s < sessionCount; s++) {
+          const sub = subs[(i + s) % subs.length];
+          const durationMin = 35 + Math.floor(Math.random() * 55);
+          const startH = String(hourCursor).padStart(2, '0');
+          const endTotalMin = hourCursor * 60 + durationMin;
+          const endH = String(Math.floor(endTotalMin / 60) % 24).padStart(2, '0');
+          const endM = String(endTotalMin % 60).padStart(2, '0');
+
+          sampleLogs.push({
+            id: `sample_${i}_${s}_${Date.now()}`,
+            subjectId: sub.id,
+            dateStr: ds,
+            startTime: `${startH}:00`,
+            endTime: `${endH}:${endM}`,
+            durationSec: durationMin * 60
+          });
+          hourCursor += 2;
+        }
+      }
+
+      appState.logs = sampleLogs;
+      saveState();
+      renderTimerTab();
+      showToast('최근 30일치 샘플 공부 데이터가 생성되었습니다! ✨');
+    }
+
+    // ==========================================================================
+    // 10. 이벤트 바인딩 및 초기화
+    // ==========================================================================
+    function bindEvents() {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.dataset.tab;
+          document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          document.querySelectorAll('.tab-content').forEach(sec => sec.classList.remove('active'));
+          document.getElementById(`tab-${targetTab}`).classList.add('active');
+
+          if (targetTab === 'timer') renderTimerTab();
+          if (targetTab === 'stats') renderStatsTab();
+          if (targetTab === 'eval') renderEvaluationTab();
+          if (targetTab === 'settings') renderSettingsTab();
+        });
+      });
+
+      document.getElementById('btnPauseResume').addEventListener('click', togglePauseResume);
+      document.getElementById('btnFinishSave').addEventListener('click', () => finishAndSaveTimer(false));
+
+      document.querySelectorAll('[data-stats-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-stats-mode]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          statsMode = btn.dataset.statsMode;
+          statsOffset = 0;
+          renderStatsTab();
+        });
+      });
+
+      document.getElementById('btnPrevPeriod').addEventListener('click', () => {
+        statsOffset -= 1;
+        renderStatsTab();
+      });
+
+      document.getElementById('btnNextPeriod').addEventListener('click', () => {
+        if (statsOffset < 0) {
+          statsOffset += 1;
+          renderStatsTab();
+        }
+      });
+
+      document.querySelectorAll('[data-eval-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-eval-mode]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          evalMode = btn.dataset.evalMode;
+          renderEvaluationTab();
+        });
+      });
+
+      document.getElementById('btnSaveUserName').addEventListener('click', () => {
+        const name = document.getElementById('userNameInput').value.trim();
+        appState.userName = name;
+        saveState();
+        renderHeaderDate();
+        showToast(name ? `'${name}' 이름으로 설정되었습니다! ✨` : '기본 이름으로 설정되었습니다.');
+      });
+
+      document.getElementById('btnSaveGoals').addEventListener('click', () => {
+        const wd = parseFloat(document.getElementById('weekdayGoalInput').value);
+        const we = parseFloat(document.getElementById('weekendGoalInput').value);
+        if (isNaN(wd) || wd <= 0 || isNaN(we) || we <= 0) {
+          showToast('올바른 목표 시간을 입력해 주세요.');
+          return;
+        }
+        appState.goals.weekdayMinutes = Math.round(wd * 60);
+        appState.goals.weekendMinutes = Math.round(we * 60);
+        saveState();
+        updateTodaySummaryCard();
+        showToast('목표 공부 시간이 저장되었습니다! 🎯');
+      });
+
+      document.getElementById('btnAddSubject').addEventListener('click', () => {
+        const nameInput = document.getElementById('newSubjectName');
+        const name = nameInput.value.trim();
+        if (!name) {
+          showToast('과목 이름을 입력해 주세요.');
+          return;
+        }
+        if (appState.subjects.some(s => s.name === name)) {
+          showToast('이미 존재하는 과목입니다.');
+          return;
+        }
+        appState.subjects.push({
+          id: 'sub_' + Date.now(),
+          name: name,
+          color: selectedNewColor
+        });
+        nameInput.value = '';
+        saveState();
+        renderSettingsTab();
+        renderTimerTab();
+        showToast(`'${name}' 과목이 추가되었습니다.`);
+      });
+
+      document.getElementById('btnExportBackup').addEventListener('click', () => {
+        const area = document.getElementById('backupTextarea');
+        area.value = JSON.stringify(appState);
+        area.select();
+        try {
+          document.execCommand('copy');
+          showToast('백업 코드가 클립보드에 복사되었습니다! 📋');
+        } catch (e) {
+          showToast('백업 코드가 생성되었습니다. 전체 선택 후 복사해 주세요.');
+        }
+      });
+
+      document.getElementById('btnImportBackup').addEventListener('click', () => {
+        const raw = document.getElementById('backupTextarea').value.trim();
+        if (!raw) {
+          showToast('복원할 백업 코드를 먼저 붙여넣어 주세요.');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.subjects) || !Array.isArray(parsed.logs)) {
+            throw new Error('Invalid format');
+          }
+          appState = {
+            userName: typeof parsed.userName === 'string' ? parsed.userName : '',
+            subjects: parsed.subjects,
+            goals: parsed.goals || { weekdayMinutes: 240, weekendMinutes: 360 },
+            logs: parsed.logs,
+            activeTimer: null
+          };
+          saveState();
+          renderHeaderDate();
+          renderSettingsTab();
+          renderTimerTab();
+          showToast('데이터가 성공적으로 복원되었습니다! 🎉');
+        } catch (e) {
+          showToast('올바르지 않은 백업 코드입니다. 다시 확인해 주세요.');
+        }
+      });
+
+      document.getElementById('btnSeedData').addEventListener('click', () => {
+        openConfirmModal(
+          '샘플 데이터 채우기',
+          '기존 기록을 덮어쓰고 최근 30일치 가상 공부 기록을 채울까요?',
+          generateSampleData
+        );
+      });
+
+      document.getElementById('btnResetData').addEventListener('click', () => {
+        openConfirmModal(
+          '전체 데이터 초기화',
+          `${formatUserTitle('ui')} 모든 공부 기록과 설정이 삭제됩니다. 정말 초기화할까요?`,
+          () => {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = {
+              userName: '',
+              subjects: [...DEFAULT_SUBJECTS],
+              goals: { weekdayMinutes: 240, weekendMinutes: 360 },
+              logs: [],
+              activeTimer: null
+            };
+            stopTimerLoop();
+            renderHeaderDate();
+            renderSettingsTab();
+            renderTimerTab();
+            showToast('모든 데이터가 초기화되었습니다.');
+          }
+        );
+      });
+
+      document.getElementById('btnOpenManualModal').addEventListener('click', () => {
+        const sel = document.getElementById('manualSubjectSelect');
+        sel.innerHTML = appState.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+        document.getElementById('manualHours').value = 0;
+        document.getElementById('manualMinutes').value = 30;
+        document.getElementById('manualModal').classList.add('open');
+      });
+
+      document.getElementById('btnCloseManualModal').addEventListener('click', () => {
+        document.getElementById('manualModal').classList.remove('open');
+      });
+
+      document.getElementById('btnConfirmManualAdd').addEventListener('click', () => {
+        const subId = document.getElementById('manualSubjectSelect').value;
+        const h = parseInt(document.getElementById('manualHours').value, 10) || 0;
+        const m = parseInt(document.getElementById('manualMinutes').value, 10) || 0;
+        const totalSec = (h * 3600) + (m * 60);
+
+        if (totalSec <= 0) {
+          showToast('1분 이상의 시간을 입력해 주세요.');
+          return;
+        }
+
+        const now = new Date();
+        const startObj = new Date(now.getTime() - totalSec * 1000);
+        appState.logs.unshift({
+          id: 'manual_' + Date.now(),
+          subjectId: subId,
+          dateStr: getLocalDateStr(now),
+          startTime: getTimeHM(startObj),
+          endTime: getTimeHM(now),
+          durationSec: totalSec
+        });
+        saveState();
+        document.getElementById('manualModal').classList.remove('open');
+        renderTimerTab();
+        showToast(`${formatDurationHM(totalSec)} 공부 기록이 추가되었습니다!`);
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') {
+          confirmCallback();
+        }
+        closeConfirmModal();
+      });
+
+      window.addEventListener('resize', () => {
+        if (document.getElementById('tab-stats').classList.contains('active')) {
+          renderStatsTab();
+        }
+      });
+    }
+
+    // 앱 시작 진입점
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderHeaderDate();
+      bindEvents();
+      renderTimerTab();
+      if (appState.activeTimer) {
+        startTimerLoop();
+      }
+    });
+  </script>
+</body>
+</html>
